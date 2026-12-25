@@ -5,4 +5,4 @@ using System;
 
 namespace LCFanfic.StoryCollectors.ArchiveOfOurOwn.StoryParser;
 
-public record WorksListingPage(IReadOnlyList<StoryMetadata> Stories, bool HasNextPage);
+public record WorksListingPage(IReadOnlyList<StoryMetadata> Stories, IReadOnlyList<string> UnrevealedWorks, bool HasNextPage);

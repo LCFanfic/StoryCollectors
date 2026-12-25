@@ -10,10 +10,16 @@ namespace LCFanfic.StoryCollectors.ArchiveOfOurOwn.StoryParser.Tests;
 public static class ListingHtml
 {
   public const string NextLink =
-      """<ol class="pagination actions"><li class="next"><a rel="next" href="/collections/x/works?page=2">Next</a></li></ol>""";
+      """<ol class="pagination actions pagy"><li class="next"><a href="/collections/x/works?page=2">Next</a></li></ol>""";
 
   public const string DisabledNextLink =
-      """<ol class="pagination actions"><li class="next"><span class="disabled">Next</span></li></ol>""";
+      """<ol class="pagination actions pagy"><li class="next"><span class="disabled">Next</span></li></ol>""";
+
+  public const string OldNextLink =
+      """<ol class="pagination actions"><li class="next" title="next"><a rel="next" href="/collections/x/works?page=2">Next</a></li></ol>""";
+
+  public const string UnrevealedWork =
+      """<li id="work_999" class="mystery work blurb group" role="article"><div class="header module"><h4 class="heading">Mystery Work</h4></div></li>""";
 
   public static string Work (
       int id = 123456,

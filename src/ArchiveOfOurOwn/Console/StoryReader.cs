@@ -37,6 +37,8 @@ public class StoryReader
 
       foreach (var story in listing.Stories)
         _logOutput.WriteLine(story.Title + " by " + story.Author);
+      foreach (var work in listing.UnrevealedWorks)
+        _logOutput.WriteLine("Skipped unrevealed work: " + work);
       stories.AddRange(listing.Stories);
     } while (listing.HasNextPage);
 

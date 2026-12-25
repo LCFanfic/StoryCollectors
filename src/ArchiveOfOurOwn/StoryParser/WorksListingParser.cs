@@ -4,12 +4,18 @@
 using System;
 using System.Globalization;
 using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
 using HtmlAgilityPack;
 
 namespace LCFanfic.StoryCollectors.ArchiveOfOurOwn.StoryParser;
 
 public class WorksListingParser
 {
+  private const char LineBreak = '\n';
+  private const char ItemBreak = '\r';
+  private const char ParagraphBreak = '\u2029';
+
   private readonly Uri _baseUrl;
   private readonly int _collectionYear;
 
@@ -30,9 +36,14 @@ public class WorksListingParser
     var storyNodes = doc.DocumentNode.SelectNodes(".//li[@role='article']")
                      ?? throw new InvalidDataException("The page lists no works.");
 
-    var hasNextPage = doc.DocumentNode.SelectSingleNode(".//ol[contains(@class, 'pagination')]//a[@rel='next']") != null;
+    // AO3 writes no rel="next" since 2025; on the last page, "Next" is not a link.
+    var hasNextPage = doc.DocumentNode.SelectSingleNode(".//ol[contains(@class, 'pagination')]/li[contains(@class, 'next')]/a[@href]") != null;
 
-    return new WorksListingPage(storyNodes.Select(ParseStoryNode).ToArray(), hasNextPage);
+    // Unrevealed works ("Mystery Work") have neither title nor link.
+    var unrevealedNodes = storyNodes.Where(node => node.HasClass("mystery")).ToArray();
+    var stories = storyNodes.Except(unrevealedNodes).Select(ParseStoryNode).ToArray();
+
+    return new WorksListingPage(stories, unrevealedNodes.Select(node => node.GetAttributeValue("id", "?")).ToArray(), hasNextPage);
   }
 
   private StoryMetadata ParseStoryNode (HtmlNode node)
@@ -107,16 +118,49 @@ public class WorksListingParser
     if (summaryNode == null)
       return null;
 
-    foreach (var lineBreak in summaryNode.SelectNodes(".//br")?.ToArray() ?? [])
-      lineBreak.ParentNode.ReplaceChild(node.OwnerDocument.CreateTextNode("\n"), lineBreak);
+    var text = new StringBuilder();
+    AppendText(summaryNode, text);
 
-    var paragraphs = summaryNode.ChildNodes
-        .Where(child => child.NodeType != HtmlNodeType.Comment)
-        .Select(child => string.Join("\n", GetText(child).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)))
-        .Where(paragraph => paragraph.Length > 0);
-
-    var summary = string.Join("\n\n", paragraphs);
+    // A run of separators becomes a blank line between paragraphs (also for two <br>), otherwise a line break.
+    var summary = Regex.Replace(
+            text.ToString(),
+            $"[ {LineBreak}{ItemBreak}{ParagraphBreak}]*[{LineBreak}{ItemBreak}{ParagraphBreak}][ {LineBreak}{ItemBreak}{ParagraphBreak}]*",
+            match => match.Value.Contains(ParagraphBreak) || match.Value.Count(c => c == LineBreak) > 1 ? "\n\n" : "\n")
+        .Trim();
     return summary.Length > 0 ? summary : null;
+  }
+
+  private static void AppendText (HtmlNode node, StringBuilder text)
+  {
+    if (node is HtmlTextNode textNode)
+    {
+      // Line breaks in the HTML source are ordinary white space.
+      var decoded = WebUtility.HtmlDecode(Regex.Replace(textNode.Text, @"[ \t\r\n]+", " "));
+      text.Append(string.IsNullOrWhiteSpace(decoded) ? " " : decoded);
+      return;
+    }
+
+    if (node.NodeType == HtmlNodeType.Comment)
+      return;
+
+    if (node.Name == "br")
+    {
+      text.Append(LineBreak);
+      return;
+    }
+
+    char? separator = node.Name switch
+    {
+        "li" or "dt" or "dd" or "tr" => ItemBreak,
+        "p" or "div" or "blockquote" or "ul" or "ol" or "dl" or "table" or "pre" or "center" or "hr"
+            or "h1" or "h2" or "h3" or "h4" or "h5" or "h6" => ParagraphBreak,
+        _ => null
+    };
+
+    text.Append(separator);
+    foreach (var child in node.ChildNodes)
+      AppendText(child, text);
+    text.Append(separator);
   }
 
   private static HtmlNode SelectRequiredNode (HtmlNode node, string xpath)

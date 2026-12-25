@@ -44,6 +44,24 @@ public sealed class ProgramTest : IDisposable
     story.GetProperty("CollectionYear").GetInt32().Should().Be(2023);
   }
 
+  [Fact]
+  public void Run_SkipsAndNamesUnrevealedWorks_AlsoOnAPageHoldingNoOtherWork ()
+  {
+    var log = new StringWriter();
+
+    var exitCode = Run(
+        [_outputPath, "2024"],
+        new DateTime(2026, 6, 1),
+        log,
+        Ok(ListingHtml.Document(ListingHtml.UnrevealedWork, ListingHtml.NextLink)),
+        Ok(ListingHtml.Document(ListingHtml.Work())));
+
+    exitCode.Should().Be(0);
+    log.ToString().Should().Contain("Skipped unrevealed work: work_999");
+    using var json = JsonDocument.Parse(File.ReadAllBytes(_outputPath));
+    json.RootElement.GetArrayLength().Should().Be(1);
+  }
+
   [Theory]
   [InlineData(4, 2025)]
   [InlineData(5, 2026)]
@@ -81,8 +99,13 @@ public sealed class ProgramTest : IDisposable
 
   private int Run (string[] args, DateTime today, params HttpResponseMessage[] responses)
   {
+    return Run(args, today, TextWriter.Null, responses);
+  }
+
+  private int Run (string[] args, DateTime today, TextWriter log, params HttpResponseMessage[] responses)
+  {
     using var httpClient = new HttpClient(new FakeHandler(_requests, responses));
-    return Program.Run(args, httpClient, today, TextWriter.Null);
+    return Program.Run(args, httpClient, today, log);
   }
 
   private static HttpResponseMessage Ok (string html)

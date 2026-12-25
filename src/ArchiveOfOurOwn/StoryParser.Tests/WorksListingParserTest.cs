@@ -20,7 +20,9 @@ public class WorksListingParserTest
   {
     using var testData = Resources.GetAo3Listing();
 
-    var tocEntries = _worksListingParser.GetPage(testData).Stories;
+    var page = _worksListingParser.GetPage(testData);
+    page.HasNextPage.Should().BeFalse();
+    var tocEntries = page.Stories;
     tocEntries
         .Should()
         .ContainEquivalentOf(

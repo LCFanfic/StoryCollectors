@@ -90,6 +90,27 @@ public class WorksListingParserFieldsTest
   }
 
   [Theory]
+  [InlineData("<blockquote>\n<p>One.</p><p>Two.</p></blockquote>", "One.\n\nTwo.")]
+  [InlineData("<p>Intro:</p>\n<ul>\n  <li>a</li>\n  <li>b</li>\n</ul>", "Intro:\n\na\nb")]
+  [InlineData("<ol><li>a</li><li>b</li></ol>", "a\nb")]
+  [InlineData("<p>a<br><br>b\nc</p>", "a\n\nb c")]
+  public void Summary_SeparatesNestedBlocksAndListItems (string html, string expected)
+  {
+    Parse(ListingHtml.Work(summary: html)).Summary.Should().Be(expected);
+  }
+
+  [Fact]
+  public void UnrevealedWork_IsSkipped ()
+  {
+    using var html = ListingHtml.Page(ListingHtml.UnrevealedWork + ListingHtml.Work());
+
+    var page = _worksListingParser.GetPage(html);
+
+    page.Stories.Should().ContainSingle();
+    page.UnrevealedWorks.Should().Equal("work_999");
+  }
+
+  [Theory]
   [InlineData(null)]
   [InlineData("")]
   [InlineData("<p> </p>")]
@@ -100,6 +121,7 @@ public class WorksListingParserFieldsTest
 
   [Theory]
   [InlineData(ListingHtml.NextLink, true)]
+  [InlineData(ListingHtml.OldNextLink, true)]
   [InlineData(ListingHtml.DisabledNextLink, false)]
   [InlineData("", false)]
   public void HasNextPage_FollowsNextLink (string pagination, bool expected)
