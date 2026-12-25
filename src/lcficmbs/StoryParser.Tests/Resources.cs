@@ -7,24 +7,6 @@ namespace LCFanfic.StoryCollectors.lcficmbs.StoryParser.Tests;
 
 public static class Resources
 {
-  public static Stream GetTocPage ()
-  {
-    var resourceStream = GetTestData("toc-page.html");
-    return resourceStream;
-  }
-
-  public static Stream GetTocMultiPart ()
-  {
-    var resourceStream = GetTestData("toc-multipart.html");
-    return resourceStream;
-  }
-
-  public static Stream GetTocSinglePart ()
-  {
-    var resourceStream = GetTestData("toc-singlepart.html");
-    return resourceStream;
-  }
-
   public static Stream GetStoryPart ()
   {
     var resourceStream = GetTestData("story-part.html");

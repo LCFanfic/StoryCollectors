@@ -24,9 +24,6 @@
 
   <ItemGroup>
     <EmbeddedResource Include="TestData\story-part.html" />
-    <EmbeddedResource Include="TestData\toc-multipart.html" />
-    <EmbeddedResource Include="TestData\toc-page.html" />
-    <EmbeddedResource Include="TestData\toc-singlepart.html" />
     <EmbeddedResource Include="TestData\toc-entries.sample.json" />
   </ItemGroup>
 
