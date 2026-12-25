@@ -32,6 +32,12 @@ public static class Resources
   }
 
 
+  public static Stream GetTocEntriesSample ()
+  {
+    var resourceStream = GetTestData("toc-entries.sample.json");
+    return resourceStream;
+  }
+
   private static Stream GetTestData (string localResourceName)
   {
     var resourceName = typeof(Resources).Namespace + ".TestData." + localResourceName;
