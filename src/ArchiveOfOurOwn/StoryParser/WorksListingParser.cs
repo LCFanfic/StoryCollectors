@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: COPYRIGHT Lois & Clark Fanfiction Tooling
 
 using System;
-using System.Diagnostics;
 using System.Globalization;
+using System.Net;
 using HtmlAgilityPack;
 
 namespace LCFanfic.StoryCollectors.ArchiveOfOurOwn.StoryParser;
@@ -11,32 +11,34 @@ namespace LCFanfic.StoryCollectors.ArchiveOfOurOwn.StoryParser;
 public class WorksListingParser
 {
   private readonly Uri _baseUrl;
+  private readonly int _collectionYear;
 
-  public WorksListingParser (Uri baseUrl)
+  public WorksListingParser (Uri baseUrl, int collectionYear)
   {
     _baseUrl = baseUrl;
+    _collectionYear = collectionYear;
   }
 
-  public StoryMetadata[] GetStoryEntries (Stream html)
+  /// <summary>Parses one page of the listing.</summary>
+  /// <exception cref="InvalidDataException">The page is not a listing of works, or a work cannot be read.</exception>
+  public WorksListingPage GetPage (Stream html)
   {
     var doc = new HtmlDocument();
     doc.Load(html);
 
-    var storyNodes = doc.DocumentNode.SelectNodes(".//li[@role='article']") ?? Enumerable.Empty<HtmlNode>();
+    // An error or "retry later" page has no works; accepting it would silently leave the export incomplete.
+    var storyNodes = doc.DocumentNode.SelectNodes(".//li[@role='article']")
+                     ?? throw new InvalidDataException("The page lists no works.");
 
-    return storyNodes.Select(ParseStoryNode).ToArray();
+    var hasNextPage = doc.DocumentNode.SelectSingleNode(".//ol[contains(@class, 'pagination')]//a[@rel='next']") != null;
+
+    return new WorksListingPage(storyNodes.Select(ParseStoryNode).ToArray(), hasNextPage);
   }
 
-   private StoryMetadata ParseStoryNode (HtmlNode node)
+  private StoryMetadata ParseStoryNode (HtmlNode node)
   {
-    Trace.Assert(node.NodeType == HtmlNodeType.Element, $"Expected node.NodeType == HtmlNodeType.Element but was '{node.NodeType}'");
-    Trace.Assert(node.Name == "li", $"Expected node.Name == 'li' but was '{node.Name}'");
-
     var basePath = _baseUrl.AbsolutePath;
-    Trace.Assert(basePath.StartsWith("/"), $"Base path '{basePath}' should start with '/'");
-    Trace.Assert(basePath.EndsWith("/"), $"Base path '{basePath}' should end with '/'");
-    var storyLinkNode = node.SelectSingleNode($".//h4[@class='heading']/a[starts-with(@href, '{basePath}')]");
-    Trace.Assert(storyLinkNode != null, "storyLinkNode != null");
+    var storyLinkNode = SelectRequiredNode(node, $".//h4[@class='heading']/a[starts-with(@href, '{basePath}')]");
 
     var linkUrlBuilder = new UriBuilder("https", "archiveofourown.org");
     var postLinkHref = storyLinkNode.GetAttributeValue("href", "");
@@ -45,27 +47,23 @@ public class WorksListingParser
 
     linkUrlBuilder.Path = postLinkHref;
     var storyUrl = linkUrlBuilder.Uri;
-    var storyTitle = storyLinkNode.InnerText;
+    var storyTitle = GetText(storyLinkNode);
 
-    var storyAuthorNode = node.SelectSingleNode(".//h4[@class='heading']/a[@rel='author']");
-    Trace.Assert(storyAuthorNode != null, "storyAuthorNode != null");
-    var storyAuthor = storyAuthorNode.InnerText;
+    // Anonymous works have no author link.
+    var storyAuthorNodes = node.SelectNodes(".//h4[@class='heading']/a[@rel='author']") ?? Enumerable.Empty<HtmlNode>();
+    var storyAuthors = storyAuthorNodes.Select(GetText).ToArray();
+    var storyAuthor = storyAuthors.Length > 0 ? string.Join(", ", storyAuthors) : "Anonymous";
 
-    var storyDateNode =  node.SelectSingleNode(".//p[@class='datetime']");
-    Trace.Assert(storyDateNode != null, "storyDateNode != null");
+    var storyDateNode = SelectRequiredNode(node, ".//p[@class='datetime']");
     DateTime storyDate = DateTime.ParseExact(storyDateNode.InnerText, "dd MMM yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None);
 
-    var storyWordCountNode =  node.SelectSingleNode(".//dd[@class='words']");
-    Trace.Assert(storyWordCountNode != null, "storyWordCountNode != null");
+    var storyWordCountNode = SelectRequiredNode(node, ".//dd[@class='words']");
     var storyWordCount = Int32.Parse(storyWordCountNode.InnerText, NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
     var storyLengthInBytes = (int) Math.Round(storyWordCount * 5.7, 0);
 
-    var storySummaryNode = node.SelectSingleNode(".//blockquote[@class='userstuff summary']/p");
-    Trace.Assert(storySummaryNode != null, "storySummaryNode != null");
-    var storySummary = storySummaryNode.InnerText;
+    var storySummary = GetSummary(node);
 
-    var storyRatingNode = node.SelectSingleNode(".//ul[@class='required-tags']//span[contains(@class, 'rating')]");
-    Trace.Assert(storyRatingNode != null, "storyRatingNode != null");
+    var storyRatingNode = SelectRequiredNode(node, ".//ul[@class='required-tags']//span[contains(@class, 'rating')]");
     var storyRatingText = storyRatingNode.GetClasses().SingleOrDefault(value => value.StartsWith("rating-"));
     var storyRating = storyRatingText switch
     {
@@ -77,6 +75,17 @@ public class WorksListingParser
         _ => throw new ArgumentOutOfRangeException($"Story rating not supported: {storyRatingText}")
     };
 
+    var storyStatusClasses = SelectRequiredNode(node, ".//ul[@class='required-tags']//span[contains(@class, 'complete-')]").GetClasses().ToArray();
+    var storyStatus = storyStatusClasses.Contains("complete-yes")
+        ? StoryStatus.Complete
+        : storyStatusClasses.Contains("complete-no")
+            ? StoryStatus.InProgress
+            : throw new InvalidDataException($"Story status not supported: {string.Join(" ", storyStatusClasses)}");
+
+    // "3/3" or "5/?", the first number is a link when there is more than one chapter.
+    var storyChaptersText = GetText(SelectRequiredNode(node, ".//dd[@class='chapters']"));
+    var storyPartCount = Int32.Parse(storyChaptersText.Split('/')[0], NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
+
     return new StoryMetadata(
         Url: storyUrl,
         Rating: storyRating,
@@ -85,6 +94,39 @@ public class WorksListingParser
         CompletionDate: storyDate,
         LengthInBytes: storyLengthInBytes,
         WordCount: storyWordCount,
-        Summary: storySummary);
+        Summary: storySummary,
+        Authors: storyAuthors,
+        Status: storyStatus,
+        PartCount: storyPartCount,
+        CollectionYear: _collectionYear);
+  }
+
+  private static string? GetSummary (HtmlNode node)
+  {
+    var summaryNode = node.SelectSingleNode(".//blockquote[@class='userstuff summary']");
+    if (summaryNode == null)
+      return null;
+
+    foreach (var lineBreak in summaryNode.SelectNodes(".//br")?.ToArray() ?? [])
+      lineBreak.ParentNode.ReplaceChild(node.OwnerDocument.CreateTextNode("\n"), lineBreak);
+
+    var paragraphs = summaryNode.ChildNodes
+        .Where(child => child.NodeType != HtmlNodeType.Comment)
+        .Select(child => string.Join("\n", GetText(child).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)))
+        .Where(paragraph => paragraph.Length > 0);
+
+    var summary = string.Join("\n\n", paragraphs);
+    return summary.Length > 0 ? summary : null;
+  }
+
+  private static HtmlNode SelectRequiredNode (HtmlNode node, string xpath)
+  {
+    return node.SelectSingleNode(xpath)
+           ?? throw new InvalidDataException($"Work '{node.GetAttributeValue("id", "?")}': no element matches '{xpath}'.");
+  }
+
+  private static string GetText (HtmlNode node)
+  {
+    return WebUtility.HtmlDecode(node.InnerText).Trim();
   }
 }

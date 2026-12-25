@@ -18,32 +18,28 @@ public class StoryReader
     _httpClient = httpClient;
   }
 
-  public IEnumerable<StoryMetadata> ReadStoriesFromCollection (Range pages, int collectionYear)
+  /// <summary>Reads all pages of the collection. Any page that cannot be read throws, so that no partial export is written.</summary>
+  public IReadOnlyList<StoryMetadata> ReadStoriesFromCollection (int collectionYear)
   {
     var baseUrl = $"https://archiveofourown.org/collections/{collectionYear}_Kerth_Award_Eligible_Stories/works/";
-    var worksListingParser = new StoryParser.WorksListingParser(new Uri(baseUrl));
-    return Enumerable.Range(pages.Start.Value, pages.End.Value)
-        .Select(page => baseUrl + "?page=" + page)
-        .Select(url => new Uri(url))
-        .Select(
-            url =>
-            {
-              _logOutput.WriteLine(url);
-              try
-              {
-                return _httpClient.GetStreamAsync(url).GetAwaiter().GetResult();
-              }
-              catch (Exception ex)
-              {
-                _logOutput.WriteLine(ex.Message);
-                return null;
-              }
-            })
-        .SelectMany(file => file != null ? worksListingParser.GetStoryEntries(file) : Enumerable.Empty<StoryMetadata>())
-        .Select(story =>
-        {
-          _logOutput.WriteLine(story.Title + " by " + story.Author);
-          return story;
-        });
+    var worksListingParser = new WorksListingParser(new Uri(baseUrl), collectionYear);
+
+    var stories = new List<StoryMetadata>();
+    var page = 0;
+    WorksListingPage listing;
+    do
+    {
+      var url = new Uri(baseUrl + "?page=" + ++page);
+      _logOutput.WriteLine(url);
+
+      using var html = _httpClient.GetStreamAsync(url).GetAwaiter().GetResult();
+      listing = worksListingParser.GetPage(html);
+
+      foreach (var story in listing.Stories)
+        _logOutput.WriteLine(story.Title + " by " + story.Author);
+      stories.AddRange(listing.Stories);
+    } while (listing.HasNextPage);
+
+    return stories;
   }
 }
