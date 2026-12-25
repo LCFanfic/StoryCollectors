@@ -27,6 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Console\Console.csproj" />
     <ProjectReference Include="..\StoryParser\StoryParser.csproj" />
   </ItemGroup>
 
