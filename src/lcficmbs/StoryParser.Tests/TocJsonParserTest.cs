@@ -23,17 +23,33 @@ public class TocJsonParserTest
   [InlineData("Story by A (complete))", StoryStatus.Complete)]
   [InlineData("Story by A - Completed", StoryStatus.Complete)]
   [InlineData("Story Complete", StoryStatus.Complete)]
+  [InlineData("Story 1/1 (Challenge #6)", StoryStatus.Complete)]
+  [InlineData("Story by A (1/1)", StoryStatus.Complete)]
   [InlineData("Story by A (WIP)", StoryStatus.InProgress)]
   [InlineData("Story by A (WIP??)", StoryStatus.InProgress)]
   [InlineData("Story by A (Incomplete)", StoryStatus.InProgress)]
   [InlineData("Story by A [In progress]", StoryStatus.InProgress)]
   [InlineData("Story by A", StoryStatus.Unknown)]
+  [InlineData("Story 1/10", StoryStatus.Unknown)]
+  [InlineData("Story 01/1/2005", StoryStatus.Unknown)]
   [InlineData("Story WIP", StoryStatus.Unknown)]
   [InlineData("Incomplete Assignment", StoryStatus.Unknown)]
   [InlineData("Proof (series of vignettes)", StoryStatus.Unknown)]
   public void Status_IsReadFromSubject (string subject, StoryStatus expected)
   {
     Parse(subject, "").Status.Should().Be(expected);
+  }
+
+  [Theory]
+  [InlineData("Story 1/1 (Challenge #6)", "Story (Challenge #6)", null)]
+  [InlineData("Story (1/1) by A", "Story", "A")]
+  [InlineData("Story, 1/1", "Story", null)]
+  [InlineData("Story (Part 3 of a trilogy 1/1) by A (Complete)", "Story (Part 3 of a trilogy 1/1)", "A")]
+  public void OnlyPart_IsNotPartOfTheTitle (string subject, string title, string? author)
+  {
+    var topic = Parse(subject, "");
+
+    (topic.Title, topic.Author, topic.Status).Should().Be((title, author, StoryStatus.Complete));
   }
 
   [Theory]
