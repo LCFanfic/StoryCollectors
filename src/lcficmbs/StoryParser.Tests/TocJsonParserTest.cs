@@ -28,6 +28,7 @@ public class TocJsonParserTest
   [InlineData("Story by A (Incomplete)", StoryStatus.InProgress)]
   [InlineData("Story by A [In progress]", StoryStatus.InProgress)]
   [InlineData("Story by A", StoryStatus.Unknown)]
+  [InlineData("Story WIP", StoryStatus.Unknown)]
   [InlineData("Incomplete Assignment", StoryStatus.Unknown)]
   [InlineData("Proof (series of vignettes)", StoryStatus.Unknown)]
   public void Status_IsReadFromSubject (string subject, StoryStatus expected)

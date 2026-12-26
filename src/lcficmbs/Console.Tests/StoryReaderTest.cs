@@ -43,7 +43,7 @@ public class StoryReaderTest
     (metadata.PartCount, metadata.CompletionDate, metadata.WordCount, metadata.LengthInBytes, metadata.MarkdownFile)
         .Should().Be((2, null, null, null, null));
     story.Markdown.Should().BeNull();
-    _log.ToString().Contains("status unknown").Should().Be(status == StoryStatus.Unknown);
+    _log.ToString().Contains($"status unknown for 'Title'. {TocJsonParser.StatusHelp}").Should().Be(status == StoryStatus.Unknown);
   }
 
   [Theory]

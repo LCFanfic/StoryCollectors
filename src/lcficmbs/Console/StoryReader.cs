@@ -121,7 +121,7 @@ internal class StoryReader
       _log.WriteLine($"{key}: warning: unknown author '{string.Join("', '", unknown)}'.");
 
     if (topic.Status == StoryStatus.Unknown)
-      _log.WriteLine($"{key}: status unknown.");
+      _log.WriteLine($"{key}: status unknown for '{topic.Posts[0].Subject}'. {TocJsonParser.StatusHelp}");
 
     var summary = parts.Append(firstPart).Select(p => p?.Metadata.Summary).FirstOrDefault(s => !string.IsNullOrEmpty(s))
                   ?? topic.Posts.Select(p => _parser.GetTocSummary(p.Body)).FirstOrDefault(s => s != null);
