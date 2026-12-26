@@ -25,6 +25,7 @@ public class CommentLinkTest
   [Theory]
   [InlineData("Story and Comments")]
   [InlineData("Story and FDK")]
+  [InlineData("Story & FDK")]
   [InlineData("Story AND feedback")]
   [InlineData("No Comments Yet")]
   [InlineData("The FDK Wars")]

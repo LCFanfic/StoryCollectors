@@ -9,7 +9,7 @@ public static class CommentLink
 
   /// <summary>
   /// A label (or page title) that starts or ends with a feedback word names a comment thread,
-  /// except for "... and Comments", which holds the story too.
+  /// except for "... and Comments" or "... & Comments", which holds the story too.
   /// </summary>
   public static bool IsCommentLabel (string label)
   {
@@ -17,6 +17,7 @@ public static class CommentLink
     return s_commentWords.Any(
         word => trimmed.StartsWith(word, StringComparison.OrdinalIgnoreCase)
                 || (trimmed.EndsWith(word, StringComparison.OrdinalIgnoreCase)
-                    && !trimmed.EndsWith(" and " + word, StringComparison.OrdinalIgnoreCase)));
+                    && !trimmed.EndsWith(" and " + word, StringComparison.OrdinalIgnoreCase)
+                    && !trimmed.EndsWith(" & " + word, StringComparison.OrdinalIgnoreCase)));
   }
 }
