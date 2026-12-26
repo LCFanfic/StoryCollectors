@@ -9,6 +9,10 @@ namespace LCFanfic.StoryCollectors.lcficmbs.StoryParser;
 
 public class TocJsonParser
 {
+  /// <summary>What a subject needs for a known status, for messages.</summary>
+  public const string StatusHelp =
+      "Complete needs '(Complete)' in the title, or 'Complete' as its last word. In progress needs '(WIP)', '(Incomplete)' or '(In Progress)', always in brackets.";
+
   private const string c_complete = @"\bcompleted?\b";
 
   private static readonly Regex s_seriesRegex = new(
