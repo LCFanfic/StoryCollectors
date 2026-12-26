@@ -35,6 +35,7 @@ The JSON exports are imported by `scripts/import-mbs-stories.ps1` and `scripts/i
 
 ## Git
 
+- Always rebase a branch on top of `main` before merging it. Resolve a conflict in the commit where it happens, never in the merge commit.
 - Merge with a merge commit, never fast-forward. Afterwards rebase the other open branches.
 - Fold review fixes into the commits they belong to before merging.
 - Push only when asked.
