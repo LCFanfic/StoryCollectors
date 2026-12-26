@@ -95,6 +95,16 @@ public class PostSelectionTest
   }
 
   [Fact]
+  public async Task PostWithoutBody_Fails_NamingThePost ()
+  {
+    _pageLoader.Pages[c_thread] = ThreadHtml.Page(10, [new FakePost(10)]).Replace("id=\"body", "id=\"other");
+
+    var select = () => Select(c_thread);
+
+    await select.Should().ThrowAsync<InvalidDataException>().WithMessage("Post10: *body*");
+  }
+
+  [Fact]
   public async Task MissingPost_Fails ()
   {
     Page(new FakePost(10));

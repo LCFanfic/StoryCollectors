@@ -156,21 +156,24 @@ public class StoryPartParser
   private static ThreadPost[] GetPosts (HtmlDocument document)
   {
     var anchors = document.DocumentNode.SelectNodes("//a[starts-with(@id,'Post')]");
-    return anchors?.Select(anchor => GetPost(anchor, anchor.SelectSingleNode("./following-sibling::table[1]"))).ToArray() ?? [];
+    return anchors?.Select(GetPost).ToArray() ?? [];
   }
 
-  private static ThreadPost GetPost (HtmlNode anchor, HtmlNode post)
+  private static ThreadPost GetPost (HtmlNode anchor)
   {
-    var subjectBlock = post.SelectSingleNode(".//td[@class='subjecttable']");
-    var date = subjectBlock.SelectSingleNode(".//span[@class='date']").InnerText.Trim();
-    var time = subjectBlock.SelectSingleNode(".//span[@class='time']").InnerText.Trim();
+    HtmlNode Find (HtmlNode node, string xpath) => node.SelectSingleNode(xpath) ?? throw new InvalidDataException($"{anchor.Id}: '{xpath}' not found.");
+
+    var post = Find(anchor, "./following-sibling::table[1]");
+    var subjectBlock = Find(post, ".//td[@class='subjecttable']");
+    var date = Find(subjectBlock, ".//span[@class='date']").InnerText.Trim();
+    var time = Find(subjectBlock, ".//span[@class='time']").InnerText.Trim();
 
     return new ThreadPost(
-        int.Parse(anchor.Id["Post".Length..], CultureInfo.InvariantCulture),
-        WebUtility.HtmlDecode(subjectBlock.SelectSingleNode(".//div[@class='truncate bold']").GetAttributeValue("title", "")).Trim(),
+        int.Parse(anchor.Id!["Post".Length..], CultureInfo.InvariantCulture),
+        WebUtility.HtmlDecode(Find(subjectBlock, ".//div[@class='truncate bold']").GetAttributeValue("title", "")).Trim(),
         WebUtility.HtmlDecode(post.SelectSingleNode(".//div[@class='bold author-name fwrap dblock']//span")?.InnerText ?? "").Trim(),
         $"{date} {time}",
-        post.SelectSingleNode(".//div[starts-with(@id,'body')]").InnerHtml);
+        Find(post, ".//div[starts-with(@id,'body')]").InnerHtml);
   }
 
   private static string GetText (string html)
@@ -180,7 +183,7 @@ public class StoryPartParser
     if (breaks != null)
     {
       foreach (var node in breaks)
-        node.ParentNode.ReplaceChild(document.CreateTextNode("\n"), node);
+        node.ParentNode!.ReplaceChild(document.CreateTextNode("\n"), node);
     }
 
     return document.DocumentNode.InnerText;
