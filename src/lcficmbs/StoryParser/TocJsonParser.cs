@@ -16,7 +16,7 @@ public class TocJsonParser
   private const string c_complete = @"\bcompleted?\b";
 
   private static readonly Regex s_seriesRegex = new(
-      @"^series toc|[\(\[]\s*series(\s+toc)?\s*[\)\]]",
+      @"^series(\s+toc|\s*:)|[\(\[]\s*series(\s+toc)?\s*[\)\]]",
       RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
   /// <summary>
