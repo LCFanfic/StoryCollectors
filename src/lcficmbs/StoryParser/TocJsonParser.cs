@@ -11,7 +11,7 @@ public class TocJsonParser
 {
   /// <summary>What a subject needs for a known status, for messages.</summary>
   public const string StatusHelp =
-      "Complete needs '(Complete)' in the title, or 'Complete' as its last word. In progress needs '(WIP)', '(Incomplete)' or '(In Progress)', always in brackets.";
+      "Complete needs '(Complete)' or '1/1' in the title, or 'Complete' as its last word. In progress needs '(WIP)', '(Incomplete)' or '(In Progress)', always in brackets.";
 
   private const string c_complete = @"\bcompleted?\b";
 
@@ -19,9 +19,11 @@ public class TocJsonParser
       @"^series toc|[\(\[]\s*series(\s+toc)?\s*[\)\]]",
       RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-  /// <summary>A tag like "(Complete)" anywhere, or the plain word at the end of the subject.</summary>
+  /// <summary>
+  /// A tag like "(Complete)" anywhere, the plain word at the end of the subject, or "1/1", the only part of a story, with or without brackets.
+  /// </summary>
   private static readonly Regex s_completeRegex = new(
-      $@"{GetTagPattern(c_complete)}|\s{c_complete}[\s!.]*$",
+      $@"{GetTagPattern(c_complete)}|\s{c_complete}[\s!.]*$|[\(\[]\s*1/1\s*[\)\]]|,?\s1/1(?=\s|$)",
       RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
   private static readonly Regex s_inProgressRegex = new(
