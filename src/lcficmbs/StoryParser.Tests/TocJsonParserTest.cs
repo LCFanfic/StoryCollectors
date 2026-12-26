@@ -79,6 +79,7 @@ public class TocJsonParserTest
   [InlineData("Story (Series)")]
   [InlineData("The Mission Series (series TOC) by cuidadora")]
   [InlineData("Series TOC: Wishes Series by SuperBek (Complete)")]
+  [InlineData("Series: Story by A (Complete)")]
   public void Series_IsSkipped (string subject)
   {
     _parser.GetTopics(_parser.Read(CreateJson(new Post(subject, ""))), forumId: 6).Should().BeEmpty();
