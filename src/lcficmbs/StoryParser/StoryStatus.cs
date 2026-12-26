@@ -3,4 +3,9 @@
 
 namespace LCFanfic.StoryCollectors.lcficmbs.StoryParser;
 
-public record TocEntryPart(Uri Url);
+public enum StoryStatus
+{
+  Complete,
+  InProgress,
+  Unknown
+}

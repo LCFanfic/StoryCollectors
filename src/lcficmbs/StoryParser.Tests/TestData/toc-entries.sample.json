@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-02-01T12:00:00Z",
+  "toc-entries": [
+    {
+      "post_id": 10,
+      "forum_id": 6,
+      "topic_id": 1,
+      "post_body": "[url=http://www.lcficmbs.com/ubb/ultimatebb.php?ubb=get_topic;f=1;t=000001]Complete Vignette[/url]  \n  [url=http://www.lcficmbs.com/ubb/ultimatebb.php?ubb=get_topic;f=1;t=000002]Comments[/url]",
+      "topic_subject": "Lorem Ipsum by Author_One",
+      "posted_timestamp": "2026-01-01T10:00:00Z",
+      "last_edited_timestamp": null
+    },
+    {
+      "post_id": 20,
+      "forum_id": 6,
+      "topic_id": 2,
+      "post_body": "Lorem ipsum dolor sit amet.\r\n\r\n [url=http://www.lcficmbs.com/ubb/ultimatebb.php?ubb=get_topic;f=1;t=000012]Part 1[/url] \r\n [url=http://www.lcficmbs.com/ubb/ultimatebb.php?ubb=get_topic;f=1;t=000013]Comments[/url] \r\n\r\n [url=http://www.lcficmbs.com/ubb/ultimatebb.php?ubb=get_topic;f=1;t=000014]Part 2[/url] \r\n [url=http://www.lcficmbs.com/ubb/ultimatebb.php?ubb=get_topic;f=1;t=000015]Comments[/url] \r\n\r\n [url=http://www.lcficmbs.com/ubb/ultimatebb.php?ubb=get_topic;f=1;t=000016]Part 3[/url] \r\n [url=http://www.lcficmbs.com/ubb/ultimatebb.php?ubb=get_topic;f=1;t=000017]Comments[/url]",
+      "topic_subject": "Dolor Sit Amet by Author Two (Complete)",
+      "posted_timestamp": "2026-01-01T10:00:00Z",
+      "last_edited_timestamp": "2026-02-01T10:00:00Z"
+    },
+    {
+      "post_id": 30,
+      "forum_id": 6,
+      "topic_id": 3,
+      "post_body": "[url=https://www.lcficmbs.com/ubb/ubbthreads.php/topics/31#Post31][b]Chapter 1[/b][/url]\r\n[url=https://www.lcficmbs.com/ubb/ubbthreads.php/topics/32#Post32][b]Comments[/b][/url]",
+      "topic_subject": "Consectetur &amp; Elit by Author Three (WIP)",
+      "posted_timestamp": "2026-01-01T10:00:00Z",
+      "last_edited_timestamp": null
+    },
+    {
+      "post_id": 35,
+      "forum_id": 6,
+      "topic_id": 3,
+      "post_body": "[url=https://www.lcficmbs.com/ubb/ubbthreads.php/topics/36#Post36]Chapter 2[/url]",
+      "topic_subject": "Consectetur &amp; Elit by Author Three (WIP)",
+      "posted_timestamp": "2026-01-01T10:00:00Z",
+      "last_edited_timestamp": null
+    },
+    {
+      "post_id": 40,
+      "forum_id": 6,
+      "topic_id": 4,
+      "post_body": "[url=https://www.lcficmbs.com/ubb/ubbthreads.php/topics/41#Post41]Eiusmod[/url]",
+      "topic_subject": "Series TOC: Sed Do by Author Four (Complete)",
+      "posted_timestamp": "2026-01-01T10:00:00Z",
+      "last_edited_timestamp": null
+    },
+    {
+      "post_id": 50,
+      "forum_id": 7,
+      "topic_id": 5,
+      "post_body": "[url=https://www.lcficmbs.com/ubb/ubbthreads.php/topics/51#Post51]Complete Story[/url]",
+      "topic_subject": "Tempor by Author Five (Complete)",
+      "posted_timestamp": "2026-01-01T10:00:00Z",
+      "last_edited_timestamp": null
+    }
+  ]
+}

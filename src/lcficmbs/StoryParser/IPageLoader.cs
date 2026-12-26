@@ -3,7 +3,8 @@
 
 namespace LCFanfic.StoryCollectors.lcficmbs.StoryParser;
 
-public record TocEntry(Uri Url, string StoryTitle, string StoryAuthor, bool IsComplete)
+public interface IPageLoader
 {
-  public bool IsSeries { get; init; }
+  /// <summary>Gets the html of a page of the board.</summary>
+  Task<string> GetPageAsync (Uri url);
 }

@@ -7,11 +7,12 @@ namespace LCFanfic.StoryCollectors.lcficmbs.StoryParser.Tests;
 
 public class StoryPartParserTest
 {
+  private readonly FakePageLoader _pageLoader = new();
   private readonly StoryPartParser _storyPartParser;
 
   public StoryPartParserTest ()
   {
-    _storyPartParser = new StoryPartParser();
+    _storyPartParser = new StoryPartParser(_pageLoader);
   }
 
 
@@ -20,19 +21,19 @@ public class StoryPartParserTest
   {
     using var testData = Resources.GetStoryPart();
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData
         .Should()
         .Be(
             new StoryPartMetadata(
-                Author: "KSaraSara",
-                Title: "A Lucky Strike 1/1",
+                Author: "LoremAuthor",
+                Title: "Lorem Ipsum 1/1",
                 CompletionDate: new DateTime(2022, 11, 18, 21, 59, 00),
-                LengthInBytes: 6710,
-                WordCount: 1166,
+                LengthInBytes: 189,
+                WordCount: 25,
                 Forum: Forum.Fanfic,
-                Summary: "As the events in Bowled Over continue, Lois' luck just keeps improving...enough that even she starts to wonder how she's playing so well."));
+                Summary: "Ut enim ad minim veniam, quis nostrud…exercitation."));
   }
 
   [Fact]
@@ -48,7 +49,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be("this is the summary...");
   }
@@ -66,7 +67,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be(null);
   }
@@ -84,7 +85,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be("this is the summary...");
   }
@@ -104,7 +105,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be("this is the summary...");
   }
@@ -125,7 +126,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be("this is the summary...");
   }
@@ -145,7 +146,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be("this is the summary...");
   }
@@ -165,7 +166,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be("this is the summary...");
   }
@@ -190,7 +191,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be("this is the summary...");
   }
@@ -204,7 +205,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be("this is the summary...");
   }
@@ -218,7 +219,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be("this is the summary...");
   }
@@ -259,7 +260,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be("this is the summary...");
   }
@@ -298,7 +299,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.Summary.Should().Be(null);
   }
@@ -312,7 +313,7 @@ public class StoryPartParserTest
 
     using var testData = GetTestDataWithCustomBody(body);
 
-    var storyPartMetaData = _storyPartParser.GetStoryPartMetadata(testData);
+    var storyPartMetaData = Parse(testData);
 
     storyPartMetaData.LengthInBytes.Should().Be(88);
     storyPartMetaData.WordCount.Should().Be(13);
@@ -321,6 +322,7 @@ public class StoryPartParserTest
   private Stream GetTestDataWithCustomBody (string body)
   {
     var htmlSnippet = $"""
+        <a id="Post293771"></a>
         <table class="t_inner">
         <tr>
         <td id="breadcrumbs" class="breadcrumbs">
@@ -363,5 +365,42 @@ public class StoryPartParserTest
         """;
 
     return new MemoryStream(Encoding.UTF8.GetBytes(htmlSnippet));
+  }
+
+  [Theory]
+  [InlineData(1, Forum.Fanfic)]
+  [InlineData(2, Forum.NFanfic)]
+  [InlineData(3, Forum.FanficChallenge)]
+  [InlineData(6, Forum.Other)]
+  public void Forum_IsReadFromTheBreadcrumbs (int forumId, Forum forum)
+  {
+    ReadThread(ThreadHtml.Page(10, [new FakePost(10)], forum: forumId)).Forum.Should().Be(forum);
+  }
+
+  [Fact]
+  public void Thread_HasDecodedTexts_WithoutSignatureAndEditNote ()
+  {
+    var thread = ReadThread(ThreadHtml.Page(10, [new FakePost(10, "A &amp; B", "story")], title: "FDK: Lois &amp; Clark"));
+
+    thread.Posts.Should().Equal(new ThreadPost(10, "FDK: Lois & Clark", "A & B", "11/18/22 09:59 PM", "story"));
+  }
+
+  [Theory]
+  [InlineData("a<br>b <em>c</em>", 5)]
+  [InlineData("  a  &amp;\r\n b  ", 5)]
+  [InlineData("<img src=\"x\">", 0)]
+  public void PlainTextLength_CountsWhatAReaderSees (string html, int length)
+  {
+    StoryPartParser.GetPlainTextLength(html).Should().Be(length);
+  }
+
+  private StoryPartMetadata Parse (Stream html) => _storyPartParser.GetStoryPartMetadata(ReadThread(new StreamReader(html).ReadToEnd()));
+
+  private StoryThread ReadThread (string html)
+  {
+    // a url without post number takes the first post of the page
+    var url = new Uri("https://www.lcficmbs.com/");
+    _pageLoader.Pages[url.AbsoluteUri] = html;
+    return _storyPartParser.ReadThreadAsync(url, new HashSet<int>()).Result;
   }
 }
